@@ -1,0 +1,2053 @@
+/*
+Theme Name: Quirenote
+Author: Fabio Huwyler
+Author URI: https://profiles.wordpress.org/fabiohuwyler/
+Description: A calm, earth-toned block theme for people who tinker, write and want to show what they make. Posts leave room in the margin for asides, and work gets its own layouts: project grids, standout patterns and pages ready to fill. Clear Figtree type, five color styles from sand to basalt, a pill-shaped navigation, soft topographic backgrounds and built-in dark mode with a toggle for visitors. Built the WordPress way: theme.json, core blocks, section styles and patterns. Pairs well with the Benchnote and Inkaside plugins and works fully without them.
+Requires at least: 6.6
+Tested up to: 7.1
+Requires PHP: 7.4
+Version: 1.2.0
+License: GNU General Public License v2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+Text Domain: quirenote
+Tags: blog, one-column, wide-blocks, block-patterns, block-styles, full-site-editing, style-variations, translation-ready, editor-style, threaded-comments, custom-colors, custom-menu, featured-images, post-formats
+*/
+
+/* Almost everything lives in theme.json. This file only holds what theme.json can't
+   express: the pill navigation, the background patterns and asides in the margin. */
+
+:root {
+	--qn-margin-room: 16rem;
+	--qn-aside-width: 13rem;
+	--qn-aside-gap: 2.5rem;
+}
+
+a {
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+	outline: 2px solid var(--wp--preset--color--primary);
+	outline-offset: 3px;
+}
+
+::selection {
+	background: color-mix(in srgb, var(--wp--preset--color--primary) 25%, transparent);
+}
+
+/* ---------- Header: sticky ---------- */
+
+html {
+	scroll-padding-top: 6rem; /* keep anchor targets (footnotes, notes) clear of the header */
+}
+
+.wp-site-blocks > header.wp-block-template-part {
+	position: sticky;
+	top: var(--wp-admin--admin-bar--height, 0px);
+	z-index: 50;
+	background: color-mix(in srgb, var(--wp--preset--color--base) 88%, transparent);
+	-webkit-backdrop-filter: blur(12px) saturate(1.2);
+	backdrop-filter: blur(12px) saturate(1.2);
+}
+
+/* A line fades in under the header once the page scrolls (where browsers support it). */
+@supports (animation-timeline: scroll()) {
+	.wp-site-blocks > header.wp-block-template-part {
+		animation: qn-header-stuck linear both;
+		animation-timeline: scroll();
+		animation-range: 0 6rem;
+	}
+
+	@keyframes qn-header-stuck {
+		to {
+			box-shadow: 0 1px 0 var(--wp--preset--color--rule);
+		}
+	}
+}
+
+/* On phones the admin bar scrolls away, and a backdrop filter would trap the full-screen
+   menu inside the header, so the header gets a plain background there. */
+@media (max-width: 599px) {
+	.wp-site-blocks > header.wp-block-template-part {
+		top: 0;
+		background: var(--wp--preset--color--base);
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+
+.wp-site-blocks > header.wp-block-template-part:has(.is-menu-open) {
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+
+/* ---------- Header ---------- */
+
+.qn-header {
+	padding-top: var(--wp--preset--spacing--30);
+	padding-bottom: var(--wp--preset--spacing--30);
+}
+
+.qn-header .wp-block-site-title {
+	margin: 0;
+	min-width: 0;
+}
+
+/* Keep title, menu and any extra controls (like an appearance toggle) on one line. */
+.qn-header .is-layout-flex {
+	flex-wrap: nowrap;
+}
+
+@media (max-width: 599px) {
+	.qn-header .is-layout-flex {
+		gap: 0.6rem;
+	}
+
+	.dark-palette-appearance-toggle__controls {
+		padding: 0.2rem;
+	}
+
+	.dark-palette-appearance-toggle__button {
+		min-width: 1.9rem;
+		min-height: 1.9rem;
+		padding: 0.3rem 0.4rem;
+	}
+}
+
+.qn-header .wp-block-site-title a::before {
+	content: "";
+	display: inline-block;
+	width: 0.7em;
+	height: 0.7em;
+	margin-right: 0.5em;
+	border-radius: 50%;
+	background:
+		radial-gradient(circle, var(--wp--preset--color--base) 0 22%, transparent 23%),
+		radial-gradient(circle, var(--wp--preset--color--primary) 0 45%, var(--wp--preset--color--base) 46% 56%, var(--wp--preset--color--primary) 57%);
+	vertical-align: -0.05em;
+}
+
+/* ---------- Pill navigation (wide screens) ----------
+   Applies to every Navigation block in the header, also in headers customised in the
+   Site Editor, and to any Navigation block with the "Pill" style. Choose the "Plain"
+   style to turn it off for a header menu. */
+
+@media (min-width: 600px) {
+	:is(.qn-nav, .is-style-qn-pill, header.wp-block-template-part .wp-block-navigation:not(.is-style-qn-plain)) .wp-block-navigation__container {
+		flex-wrap: nowrap;
+		white-space: nowrap;
+		gap: 0.2rem;
+		padding: 0.3rem;
+		border: 1px solid var(--wp--preset--color--rule);
+		border-radius: 999px;
+		background: color-mix(in srgb, var(--wp--preset--color--surface) 55%, var(--wp--preset--color--base));
+	}
+
+	:is(.qn-nav, .is-style-qn-pill, header.wp-block-template-part .wp-block-navigation:not(.is-style-qn-plain)) .wp-block-navigation-item__content {
+		padding: 0.4rem 0.95rem !important;
+		border-radius: 999px;
+		text-decoration: none;
+	}
+
+	:is(.qn-nav, .is-style-qn-pill, header.wp-block-template-part .wp-block-navigation:not(.is-style-qn-plain)) .wp-block-navigation-item__content:hover {
+		background: var(--wp--preset--color--surface);
+		color: var(--wp--preset--color--contrast);
+	}
+
+	:is(.qn-nav, .is-style-qn-pill, header.wp-block-template-part .wp-block-navigation:not(.is-style-qn-plain)) .current-menu-item > .wp-block-navigation-item__content,
+	:is(.qn-nav, .is-style-qn-pill, header.wp-block-template-part .wp-block-navigation:not(.is-style-qn-plain)) .wp-block-navigation-item__content[aria-current="page"] {
+		background: var(--wp--preset--color--contrast);
+		color: var(--wp--preset--color--base);
+	}
+
+	:is(.qn-nav, .is-style-qn-pill, header.wp-block-template-part .wp-block-navigation:not(.is-style-qn-plain)) .wp-block-navigation__submenu-container {
+		border: 1px solid var(--wp--preset--color--rule) !important;
+		border-radius: 14px;
+		padding: 0.3rem;
+		background: var(--wp--preset--color--base) !important;
+	}
+}
+
+/* Mobile menu: full screen, with the topographic pattern. On WordPress 7.0 and later the
+   headers use the "Mobile menu" template part instead (parts/mobile-menu.html), which can
+   be edited in the Site Editor; these rules are the fallback for older versions and for
+   headers without it. */
+.wp-block-navigation .wp-block-navigation__responsive-container.is-menu-open:not(.disable-default-overlay) {
+	--navigation-layout-justification-setting: flex-start;
+	--navigation-layout-justify: flex-start;
+	--navigation-layout-align: flex-start;
+	padding: 1.25rem var(--wp--preset--spacing--40) var(--wp--preset--spacing--50);
+	background-image: linear-gradient(color-mix(in srgb, var(--wp--preset--color--base) 82%, transparent), color-mix(in srgb, var(--wp--preset--color--base) 82%, transparent)), url(assets/patterns/topography.svg);
+	background-size: cover;
+	background-position: center;
+}
+
+.wp-block-navigation__responsive-container.is-menu-open:not(.disable-default-overlay) .wp-block-navigation__responsive-container-content {
+	align-items: flex-start;
+	padding-top: 3.5rem;
+}
+
+.wp-block-navigation__responsive-container.is-menu-open:not(.disable-default-overlay) .wp-block-navigation__container {
+	align-items: flex-start;
+	gap: 1rem;
+	font-size: var(--wp--preset--font-size--x-large);
+	font-weight: 600;
+	letter-spacing: -0.02em;
+}
+
+.wp-block-navigation__responsive-container.is-menu-open:not(.disable-default-overlay) .wp-block-navigation-item__content {
+	text-decoration: none;
+}
+
+.wp-block-navigation__responsive-container.is-menu-open:not(.disable-default-overlay) :is(.wp-block-page-list, .wp-block-navigation__container) {
+	align-items: flex-start !important;
+}
+
+.wp-block-navigation__responsive-container.is-menu-open:not(.disable-default-overlay) .wp-block-navigation-item {
+	align-self: flex-start;
+}
+
+/* ---------- Soft backgrounds ----------
+   The patterns themselves are section styles in styles/sections (theme.json), so they
+   can be changed for the whole site in Styles > Blocks > Group, or swapped for an
+   uploaded image. */
+
+/* ---------- Post list patterns ---------- */
+
+.qn-chip a,
+.qn-chip {
+	text-decoration: none;
+}
+
+.wp-block-post-terms.qn-chip a {
+	display: inline-block;
+	padding: 0.15em 0.75em;
+	border: 1px solid var(--wp--preset--color--rule);
+	border-radius: 999px;
+	background: var(--wp--preset--color--base);
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--wp--preset--color--contrast);
+}
+
+.wp-block-post-terms.qn-chip .wp-block-post-terms__separator {
+	display: none;
+}
+
+/* Margin notes: title on the left, excerpt beside it like an aside. */
+.qn-posts-margin .wp-block-post-template {
+	padding: 0;
+	margin: 0;
+	border-top: 1px solid var(--wp--preset--color--rule);
+}
+
+.qn-posts-margin .wp-block-post {
+	padding-block: var(--wp--preset--spacing--40);
+	border-bottom: 1px solid var(--wp--preset--color--rule);
+}
+
+.qn-margin-row .wp-block-post-title {
+	margin: 0;
+}
+
+@media (min-width: 48em) {
+	.qn-margin-row.is-layout-grid {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		column-gap: var(--wp--preset--spacing--50);
+	}
+}
+
+.qn-margin-row .wp-block-post-excerpt.is-style-qn-aside {
+	margin: 0.35rem 0 0;
+}
+
+.qn-margin-row .wp-block-post-excerpt__excerpt {
+	margin: 0;
+}
+
+/* Table of contents: title, dotted leader, year. */
+.qn-posts-contents .wp-block-post-template {
+	padding: 0;
+	margin: 0;
+}
+
+.qn-posts-contents .wp-block-post {
+	margin: 0;
+	padding-block: 0.4rem;
+}
+
+.qn-contents-row {
+	gap: 0;
+}
+
+.qn-contents-row .wp-block-post-title {
+	order: 0;
+	flex: 0 1 auto;
+	margin: 0;
+	font-weight: 500;
+	letter-spacing: -0.01em;
+}
+
+.qn-contents-row::after {
+	content: "";
+	order: 1;
+	flex: 1 1 2rem;
+	min-width: 2rem;
+	height: 0.3em;
+	margin: 0 0.6rem 0.3em;
+	background: radial-gradient(circle, var(--wp--preset--color--muted) 0.9px, transparent 1.3px) left bottom / 7px 4px repeat-x;
+}
+
+/* Everything after the title (date, categories, tags…) goes to the right of the dots,
+   in the order the blocks have in the row. */
+.qn-contents-row > :not(.wp-block-post-title) {
+	order: 2;
+	flex: none;
+	margin: 0;
+}
+
+.qn-contents-row > :not(.wp-block-post-title) + :not(.wp-block-post-title) {
+	margin-left: 0.75rem;
+}
+
+.qn-contents-row .wp-block-post-terms {
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--wp--preset--color--muted);
+}
+
+/* Cards on soft backgrounds. */
+.qn-posts-cards .wp-block-post-template {
+	padding: 0;
+	margin: 0;
+}
+
+.qn-card {
+	height: 100%;
+	box-sizing: border-box;
+	padding: var(--wp--preset--spacing--40);
+	border-radius: 18px;
+	gap: 0.75rem;
+}
+
+.qn-card .wp-block-post-title,
+.qn-card .wp-block-post-excerpt,
+.qn-card .wp-block-post-excerpt__excerpt {
+	margin: 0;
+}
+
+.qn-card .qn-card__date {
+	margin-top: auto;
+	padding-top: 0.75rem;
+}
+
+/* Featured post and list. */
+.qn-featured__card {
+	border-radius: 20px;
+	padding: var(--wp--preset--spacing--50) !important;
+}
+
+.qn-featured__card .wp-block-post-title {
+	margin-top: 1rem;
+}
+
+.qn-featured__card .wp-block-post-excerpt {
+	color: var(--wp--preset--color--muted);
+}
+
+.qn-featured__more {
+	margin-top: var(--wp--preset--spacing--40);
+}
+
+.qn-featured__more .wp-block-post-template {
+	padding: 0;
+	margin: 0;
+}
+
+.qn-featured__more .wp-block-post {
+	padding-top: 1rem;
+	border-top: 1px solid var(--wp--preset--color--rule);
+}
+
+.qn-featured__more .wp-block-post-title {
+	margin: 0.3rem 0 0;
+}
+
+/* Numbered essays. */
+.qn-posts-numbered .wp-block-post-template {
+	padding: 0;
+	margin: 0;
+	counter-reset: qn-essay;
+}
+
+.qn-posts-numbered .wp-block-post {
+	counter-increment: qn-essay;
+	display: grid;
+	grid-template-columns: 4.5rem minmax(0, 1fr);
+	column-gap: 1rem;
+	align-items: baseline;
+	margin: 0;
+	padding-block: var(--wp--preset--spacing--40);
+	border-bottom: 1px solid var(--wp--preset--color--rule);
+}
+
+.qn-posts-numbered .wp-block-post::before {
+	content: counter(qn-essay, decimal-leading-zero);
+	grid-row: 1 / span 2;
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--x-large);
+	color: var(--wp--preset--color--primary);
+	line-height: 1;
+}
+
+.qn-posts-numbered .wp-block-post > * {
+	grid-column: 2;
+	margin: 0;
+}
+
+.qn-posts-numbered .wp-block-post-excerpt {
+	margin-top: 0.4rem;
+}
+
+.qn-posts-numbered .wp-block-post-excerpt__excerpt {
+	margin: 0;
+}
+
+/* ---------- Small details ---------- */
+
+.qn-meta {
+	gap: 0.5em;
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--wp--preset--color--muted);
+}
+
+.qn-meta > * {
+	margin: 0;
+}
+
+.qn-meta > * + *::before {
+	content: "\00b7";
+	margin-right: 0.5em;
+}
+
+.qn-kicker {
+	display: block;
+	width: fit-content;
+	padding: 0.25em 0.8em;
+	border: 1px solid var(--wp--preset--color--rule);
+	border-radius: 999px;
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--wp--preset--color--muted);
+	background: var(--wp--preset--color--base);
+}
+
+.qn-main {
+	padding-top: var(--wp--preset--spacing--50);
+	padding-bottom: var(--wp--preset--spacing--60);
+}
+
+.qn-entry-header {
+	margin-bottom: var(--wp--preset--spacing--40);
+}
+
+.qn-post-footer,
+.qn-comments {
+	margin-top: var(--wp--preset--spacing--50);
+}
+
+/* ---------- Post list ---------- */
+
+.qn-post-list .wp-block-post-template {
+	margin: 0;
+	padding: 0;
+}
+
+.qn-post-list .wp-block-post {
+	margin: 0;
+	padding-block: 1.15rem;
+	border-bottom: 1px solid var(--wp--preset--color--rule);
+}
+
+.qn-post-row {
+	gap: 0.25rem 1.5rem;
+	align-items: baseline;
+}
+
+.qn-post-row .wp-block-post-date {
+	flex: 0 0 6.5rem;
+	margin: 0;
+}
+
+.qn-post-row .wp-block-post-title {
+	flex: 1 1 18rem;
+	margin: 0;
+	font-size: var(--wp--preset--font-size--large);
+	letter-spacing: -0.015em;
+}
+
+.qn-post-row .wp-block-post-title a:hover {
+	color: var(--wp--preset--color--primary);
+}
+
+.qn-post-row + .wp-block-post-excerpt {
+	margin: 0.3rem 0 0 calc(6.5rem + 1.5rem);
+}
+
+.qn-post-row + .wp-block-post-excerpt .wp-block-post-excerpt__excerpt {
+	margin: 0;
+}
+
+@media (max-width: 40em) {
+	.qn-post-row + .wp-block-post-excerpt {
+		margin-left: 0;
+	}
+}
+
+/* ---------- Single posts: room for asides on the right ---------- */
+
+@media (min-width: 72em) {
+	.qn-sheet {
+		padding-right: calc(var(--wp--style--root--padding-right, 0px) + var(--qn-margin-room)) !important;
+	}
+
+	/* Full-width blocks inside a post still reach the right edge of the screen. */
+	.qn-sheet .wp-block-post-content > .alignfull {
+		margin-right: calc(-1 * (var(--wp--style--root--padding-right, 0px) + var(--qn-margin-room))) !important;
+	}
+}
+
+/* ---------- Block style: Aside (paragraph, group) ---------- */
+
+.is-style-qn-aside {
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.55;
+	color: var(--wp--preset--color--muted);
+	border-left: 2px solid var(--wp--preset--color--secondary);
+	padding-left: 1rem;
+}
+
+.is-style-qn-aside > :first-child {
+	margin-top: 0;
+}
+
+.is-style-qn-aside > :last-child {
+	margin-bottom: 0;
+}
+
+@media (min-width: 72em) {
+	.qn-sheet .is-layout-constrained > .is-style-qn-aside,
+	.qn-sheet .is-layout-flow > .is-style-qn-aside {
+		float: right;
+		clear: right;
+		box-sizing: border-box;
+		width: var(--qn-aside-width);
+		max-width: none;
+		margin-top: 0.3rem !important;
+		margin-bottom: 1rem;
+		margin-left: 0 !important;
+		/* Float out past the text column, whatever the width of the post area. */
+		margin-right: calc((100% - var(--wp--style--global--content-size)) / 2 - var(--qn-aside-width) - var(--qn-aside-gap)) !important;
+	}
+}
+
+/* ---------- Forms and comments ---------- */
+
+.wp-block-comment-template li {
+	padding-block: 1rem;
+	border-bottom: 1px solid var(--wp--preset--color--rule);
+}
+
+.wp-block-comment-template .children {
+	border-left: 2px solid var(--wp--preset--color--rule);
+	padding-left: 1.25rem;
+}
+
+.wp-block-post-comments-form input:not([type="submit"]):not([type="checkbox"]),
+.wp-block-post-comments-form textarea,
+.wp-block-search__input {
+	background: var(--wp--preset--color--base);
+	color: var(--wp--preset--color--contrast);
+	border: 1px solid var(--wp--preset--color--rule);
+	border-radius: 10px;
+	padding: 0.6em 0.9em;
+}
+
+.wp-block-search__input {
+	border-radius: 999px;
+	padding-inline: 1.1em;
+}
+
+.wp-block-search__input::placeholder {
+	color: var(--wp--preset--color--muted);
+	opacity: 1;
+}
+
+.wp-block-search__inside-wrapper {
+	gap: 0.5rem;
+}
+
+/* ---------- Dark Palette (optional plugin) ---------- */
+
+/* Its Appearance Toggle matches the pill navigation. Dark colours that suit each
+   style are suggested to the plugin in theme.json (settings.custom.darkPalette). */
+.dark-palette-appearance-toggle__controls {
+	padding: 0.3rem;
+	border-color: var(--wp--preset--color--rule);
+	background: color-mix(in srgb, var(--wp--preset--color--surface) 55%, var(--wp--preset--color--base));
+}
+
+.dark-palette-appearance-toggle__button {
+	min-width: 2.15rem;
+	min-height: 2.15rem;
+}
+
+.dark-palette-appearance-toggle__button:hover {
+	background: var(--wp--preset--color--surface);
+}
+
+.dark-palette-appearance-toggle__button:focus-visible {
+	outline-color: var(--wp--preset--color--primary);
+}
+
+/* ---------- Inkaside (optional plugin) ---------- */
+
+/* Inkaside reads the theme's accent color automatically. These rules only match the
+   plugin's own classes, so nothing changes without it. */
+.marginalia-inline-note,
+.marginalia-note {
+	font-size: 0.94em;
+}
+
+/* ---------- Panels used by the patterns ---------- */
+
+.qn-hero,
+.qn-panel {
+	border-radius: 20px;
+	padding: var(--wp--preset--spacing--50) var(--wp--preset--spacing--50) !important;
+	margin-bottom: var(--wp--preset--spacing--50);
+}
+
+.qn-hero h1 {
+	margin-top: 1rem;
+}
+
+.qn-lede {
+	font-size: var(--wp--preset--font-size--large);
+	color: var(--wp--preset--color--muted);
+}
+
+.qn-footer {
+	margin-top: var(--wp--preset--spacing--50);
+	padding-top: var(--wp--preset--spacing--50);
+	padding-bottom: var(--wp--preset--spacing--50);
+	border-top: 1px solid var(--wp--preset--color--rule);
+	font-size: var(--wp--preset--font-size--small);
+}
+
+.qn-footer .wp-block-site-tagline {
+	margin: 0;
+}
+
+.qn-footer .wp-block-navigation a {
+	text-decoration: none;
+}
+
+.qn-credit {
+	margin-top: var(--wp--preset--spacing--40);
+	color: var(--wp--preset--color--muted);
+}
+
+.qn-footer .is-vertical,
+.qn-footer .wp-block-navigation .wp-block-navigation__container {
+	gap: 0.4rem;
+}
+
+/* ---------- Image frames (Image and Featured Image blocks) ---------- */
+
+:is(.wp-block-image, .wp-block-post-featured-image).is-style-qn-framed {
+	padding: 0.6rem;
+	border: 1px solid var(--wp--preset--color--rule);
+	border-radius: 18px;
+	background: var(--wp--preset--color--surface);
+}
+
+:is(.wp-block-image, .wp-block-post-featured-image).is-style-qn-framed img {
+	border-radius: 11px;
+}
+
+:is(.wp-block-image, .wp-block-post-featured-image):is(.is-style-qn-polaroid, .is-style-qn-taped) {
+	position: relative;
+	padding: 0.7rem 0.7rem 2.4rem;
+	border-radius: 3px;
+	background: color-mix(in srgb, var(--wp--preset--color--base) 35%, #fff);
+	box-shadow: 0 1px 2px rgba(40, 30, 20, 0.12), 0 12px 28px rgba(40, 30, 20, 0.14);
+}
+
+:is(.wp-block-image, .wp-block-post-featured-image):is(.is-style-qn-polaroid, .is-style-qn-taped) img {
+	border-radius: 1px;
+}
+
+:is(.wp-block-image, .wp-block-post-featured-image).is-style-qn-taped {
+	padding-bottom: 0.7rem;
+	transform: rotate(-1deg);
+}
+
+:is(.wp-block-image, .wp-block-post-featured-image).is-style-qn-taped::before {
+	content: "";
+	position: absolute;
+	z-index: 1;
+	top: -0.75rem;
+	left: 50%;
+	width: 5.5rem;
+	height: 1.5rem;
+	transform: translateX(-50%) rotate(-3deg);
+	background: color-mix(in srgb, var(--wp--preset--color--secondary) 35%, transparent);
+	pointer-events: none;
+}
+
+/* ---------- Work patterns ---------- */
+
+.qn-arrow-link {
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--small);
+	text-decoration: none;
+}
+
+.qn-arrow-link::after {
+	content: " \2192";
+}
+
+.qn-work-meta {
+	gap: 0.6rem;
+	align-items: center;
+}
+
+.qn-work-meta > * {
+	margin: 0;
+}
+
+:is(.qn-work-grid, .qn-work-showcase, .qn-work-index, .qn-work-pinboard, .qn-work-featured) .wp-block-post-template {
+	margin: 0;
+	padding: 0;
+}
+
+/* Grid */
+.qn-work-grid .wp-block-post-template {
+	row-gap: var(--wp--preset--spacing--50);
+}
+
+.qn-work-grid .wp-block-post > * {
+	margin-top: 0.6rem;
+	margin-bottom: 0;
+}
+
+.qn-work-grid .wp-block-post-featured-image {
+	margin-top: 0;
+	margin-bottom: 0.4rem;
+}
+
+.qn-work-grid .wp-block-post-featured-image img,
+.qn-work-index .wp-block-post-featured-image img,
+.qn-project-image img {
+	border-radius: 14px;
+}
+
+.qn-work-grid .wp-block-post-featured-image a,
+.qn-work-showcase .wp-block-post-featured-image a {
+	display: block;
+	overflow: hidden;
+	border-radius: 14px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.qn-work-grid .wp-block-post-featured-image img,
+	.qn-work-showcase .wp-block-post-featured-image img {
+		transition: transform 0.4s ease;
+	}
+
+	.qn-work-grid .wp-block-post:hover .wp-block-post-featured-image img,
+	.qn-work-showcase .wp-block-post:hover .wp-block-post-featured-image img {
+		transform: scale(1.03);
+	}
+}
+
+.qn-work-grid .wp-block-post-excerpt__excerpt {
+	margin: 0;
+}
+
+/* Showcase: big image beside the text, alternating sides */
+.qn-work-showcase .wp-block-post + .wp-block-post {
+	margin-top: var(--wp--preset--spacing--60);
+}
+
+.qn-showcase-row {
+	align-items: center;
+	column-gap: var(--wp--preset--spacing--50);
+}
+
+@media (min-width: 48em) {
+	.qn-showcase-row.is-layout-grid {
+		grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+	}
+
+	.qn-work-showcase .wp-block-post:nth-child(even) .qn-showcase-row.is-layout-grid {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+	}
+
+	.qn-work-showcase .wp-block-post:nth-child(even) .qn-showcase-row > :first-child {
+		order: 2;
+	}
+}
+
+.qn-showcase-text {
+	gap: 0.8rem;
+}
+
+.qn-showcase-text > *,
+.qn-showcase-text .wp-block-post-excerpt__excerpt {
+	margin: 0;
+}
+
+/* Index: year, title, category, small preview */
+.qn-work-index .wp-block-post {
+	margin: 0;
+	padding-block: 0.9rem;
+	border-bottom: 1px solid var(--wp--preset--color--rule);
+}
+
+.qn-work-index .wp-block-post-template {
+	border-top: 1px solid var(--wp--preset--color--rule);
+}
+
+.qn-index-row {
+	gap: 1.5rem;
+}
+
+.qn-index-row > * {
+	margin: 0;
+}
+
+.qn-index-row .wp-block-post-date {
+	flex: 0 0 8.5rem;
+	white-space: nowrap;
+}
+
+.qn-index-row .wp-block-post-title {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+.qn-index-row .wp-block-post-terms {
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--wp--preset--color--muted);
+}
+
+.qn-index-row .wp-block-post-featured-image {
+	flex: none;
+}
+
+@media (max-width: 40em) {
+	.qn-index-row {
+		flex-wrap: wrap !important;
+		row-gap: 0.2rem;
+	}
+
+	.qn-index-row .wp-block-post-date {
+		flex-basis: 100%;
+		order: -1;
+	}
+
+	.qn-index-row .wp-block-post-title {
+		flex: 1 1 0;
+	}
+
+	.qn-index-row .wp-block-post-terms {
+		display: none;
+	}
+
+	.qn-index-row .wp-block-post-featured-image {
+		width: 5.5rem !important;
+	}
+}
+
+/* Pinboard: tilted snapshots on a soft background */
+.qn-pinboard-board {
+	padding: var(--wp--preset--spacing--50) !important;
+	border-radius: 22px;
+}
+
+.qn-work-pinboard .wp-block-post-template {
+	gap: var(--wp--preset--spacing--50) var(--wp--preset--spacing--40);
+}
+
+.qn-work-pinboard .wp-block-post {
+	position: relative;
+	transform: rotate(-1.6deg);
+}
+
+.qn-work-pinboard .wp-block-post:nth-child(3n + 2) {
+	transform: rotate(1.2deg) translateY(0.6rem);
+}
+
+.qn-work-pinboard .wp-block-post:nth-child(3n) {
+	transform: rotate(-0.4deg);
+}
+
+.qn-work-pinboard .wp-block-post-featured-image {
+	margin: 0;
+}
+
+.qn-work-pinboard .qn-pin-title {
+	position: absolute;
+	left: 0.9rem;
+	right: 0.9rem;
+	bottom: 0.55rem;
+	margin: 0;
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 500;
+	letter-spacing: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.qn-work-pinboard .qn-pin-title a {
+	color: #2a241d;
+	text-decoration: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.qn-work-pinboard .wp-block-post {
+		transition: transform 0.25s ease;
+	}
+
+	.qn-work-pinboard .wp-block-post:hover {
+		transform: rotate(0deg) scale(1.02);
+	}
+}
+
+/* Featured project on its own image */
+.qn-feature-cover {
+	border-radius: 24px;
+	overflow: hidden;
+	padding: var(--wp--preset--spacing--50) !important;
+}
+
+.qn-feature-cover .wp-block-post-title,
+.qn-feature-cover .wp-block-post-title a,
+.qn-feature-cover .qn-arrow-link {
+	color: var(--wp--preset--color--base);
+}
+
+.qn-feature-cover .wp-block-post-excerpt {
+	color: color-mix(in srgb, var(--wp--preset--color--base) 82%, transparent);
+}
+
+.qn-feature-cover .qn-kicker {
+	background: transparent;
+	border-color: color-mix(in srgb, var(--wp--preset--color--base) 45%, transparent);
+	color: var(--wp--preset--color--base);
+}
+
+/* Project page */
+.qn-project-header {
+	margin-bottom: var(--wp--preset--spacing--40);
+}
+
+.qn-project-header .wp-block-post-title {
+	margin-top: 0.8rem;
+}
+
+.qn-project-header .wp-block-post-excerpt__excerpt {
+	margin: 0;
+}
+
+.qn-project-image {
+	margin-bottom: var(--wp--preset--spacing--50);
+}
+
+.qn-facts {
+	padding-block: var(--wp--preset--spacing--40);
+	border-block: 1px solid var(--wp--preset--color--rule);
+	gap: 1.25rem;
+}
+
+.qn-facts > * {
+	gap: 0.3rem;
+}
+
+.qn-facts p {
+	margin: 0;
+}
+
+.qn-fact-label {
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--small);
+	text-transform: uppercase;
+	letter-spacing: 0.06em;
+	color: var(--wp--preset--color--muted);
+}
+
+.qn-steps {
+	counter-reset: qn-step;
+	gap: 1rem;
+}
+
+.qn-step {
+	counter-increment: qn-step;
+	gap: 0.5rem;
+	padding: var(--wp--preset--spacing--40);
+	border-radius: 18px;
+}
+
+.qn-step::before {
+	content: counter(qn-step, decimal-leading-zero);
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--large);
+	color: var(--wp--preset--color--primary);
+}
+
+.qn-step > * {
+	margin: 0;
+}
+
+/* ---------- Standout work ---------- */
+
+.qn-button-link {
+	display: inline-block;
+	padding: 0.7em 1.4em;
+	border-radius: 999px;
+	background: var(--wp--preset--color--contrast);
+	color: var(--wp--preset--color--base);
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+.qn-button-link:hover,
+.qn-button-link:focus {
+	background: var(--wp--preset--color--primary);
+	color: var(--wp--preset--color--base);
+}
+
+.qn-button-link::after {
+	content: " \2192";
+}
+
+/* Spotlight */
+.qn-standout-spotlight {
+	padding: var(--wp--preset--spacing--50) !important;
+	border-radius: 28px;
+}
+
+.qn-standout-query .wp-block-post-template {
+	margin: 0;
+	padding: 0;
+}
+
+.qn-spotlight-row {
+	align-items: center;
+	column-gap: var(--wp--preset--spacing--50);
+	row-gap: var(--wp--preset--spacing--40);
+}
+
+@media (min-width: 48em) {
+	.qn-spotlight-row.is-layout-grid {
+		grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+	}
+}
+
+.qn-spotlight-row .wp-block-post-featured-image {
+	margin: 0;
+}
+
+.qn-spotlight-text {
+	gap: 1rem;
+}
+
+.qn-spotlight-text > *,
+.qn-spotlight-text .wp-block-post-excerpt__excerpt {
+	margin: 0;
+}
+
+.qn-spotlight-text .wp-block-post-excerpt {
+	color: var(--wp--preset--color--muted);
+}
+
+/* Bento: one large tile, two small */
+.qn-standout-bento .wp-block-post-template {
+	margin: 0;
+	padding: 0;
+	gap: 1rem;
+}
+
+.qn-standout-bento .wp-block-post,
+.qn-bento-tile {
+	margin: 0;
+}
+
+.qn-bento-tile {
+	height: 100%;
+	box-sizing: border-box;
+	border-radius: 22px;
+	overflow: hidden;
+	padding: var(--wp--preset--spacing--40) !important;
+}
+
+@media (min-width: 48em) {
+	.qn-standout-bento .wp-block-post-template.is-layout-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	.qn-standout-bento .wp-block-post:first-child {
+		grid-column: span 2;
+		grid-row: span 2;
+	}
+
+	.qn-standout-bento .wp-block-post:first-child .qn-bento-tile {
+		min-height: 35rem !important;
+	}
+
+	.qn-standout-bento .wp-block-post:first-child .wp-block-post-title {
+		font-size: var(--wp--preset--font-size--xx-large) !important;
+	}
+}
+
+.qn-bento-tile .wp-block-cover__inner-container > * {
+	margin: 0.4rem 0 0;
+}
+
+.qn-bento-tile .wp-block-post-title a {
+	color: var(--wp--preset--color--base);
+	text-decoration: none;
+}
+
+.qn-bento-tile .wp-block-post-date {
+	color: color-mix(in srgb, var(--wp--preset--color--base) 80%, transparent);
+}
+
+.qn-bento-tile .qn-chip a {
+	background: transparent;
+	border-color: color-mix(in srgb, var(--wp--preset--color--base) 45%, transparent);
+	color: var(--wp--preset--color--base);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.qn-bento-tile .wp-block-cover__image-background {
+		transition: transform 0.5s ease;
+	}
+
+	.qn-bento-tile:hover .wp-block-cover__image-background {
+		transform: scale(1.04);
+	}
+}
+
+/* Numbered trio */
+.qn-standout-trio > .is-layout-flex {
+	margin-bottom: var(--wp--preset--spacing--40);
+}
+
+.qn-standout-trio h2 {
+	margin: 0;
+}
+
+.qn-trio-query .wp-block-post-template {
+	margin: 0;
+	padding: 0;
+	counter-reset: qn-trio;
+	gap: var(--wp--preset--spacing--40);
+}
+
+.qn-trio-query .wp-block-post {
+	position: relative;
+	counter-increment: qn-trio;
+}
+
+.qn-trio-query .wp-block-post::before {
+	content: counter(qn-trio, decimal-leading-zero);
+	position: absolute;
+	z-index: 1;
+	top: 0.9rem;
+	left: 0.9rem;
+	padding: 0.2em 0.7em;
+	border-radius: 999px;
+	background: var(--wp--preset--color--base);
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--wp--preset--color--primary);
+}
+
+.qn-trio-query .wp-block-post > * {
+	margin-top: 0.5rem;
+	margin-bottom: 0;
+}
+
+.qn-trio-query .qn-trio-image {
+	margin-top: 0;
+	margin-bottom: 0.4rem;
+}
+
+.qn-trio-query .qn-trio-image img {
+	border-radius: 18px;
+}
+
+.qn-trio-query .wp-block-post-excerpt__excerpt {
+	margin: 0;
+}
+
+/* Larger gaps than WordPress's grid expects would drop these grids to two columns. */
+@media (min-width: 56em) {
+	.qn-trio-query .wp-block-post-template.is-layout-grid,
+	.qn-work-pinboard .wp-block-post-template.is-layout-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+/* ---------- Compact standout patterns ---------- */
+
+:is(.qn-standout-badges, .qn-standout-stamped, .qn-standout-stickers, .qn-standout-tickets) .wp-block-post-template {
+	margin: 0;
+	padding: 0;
+}
+
+:is(.qn-standout-badges, .qn-standout-stamped, .qn-standout-tickets) :is(.wp-block-post-title, .wp-block-post-date, .wp-block-post-terms) {
+	margin: 0;
+}
+
+:is(.qn-standout-badges, .qn-standout-stamped, .qn-standout-tickets) .wp-block-post-title a {
+	text-decoration: none;
+}
+
+:is(.qn-standout-badges, .qn-standout-stamped, .qn-standout-tickets) .wp-block-post-featured-image {
+	flex: none;
+	margin: 0;
+}
+
+/* Badges: pills with a round thumbnail */
+.qn-standout-badges .wp-block-post-template {
+	gap: 0.75rem;
+}
+
+.qn-badge {
+	gap: 0.75rem;
+	padding: 0.35rem 1.1rem 0.35rem 0.35rem;
+	border: 1.5px solid var(--wp--preset--color--rule);
+	border-radius: 999px;
+	background: var(--wp--preset--color--base);
+	box-shadow: 3px 3px 0 var(--wp--preset--color--primary);
+}
+
+.qn-badge .wp-block-post-featured-image img {
+	border-radius: 50%;
+}
+
+.qn-badge-text {
+	gap: 0;
+	min-width: 0;
+}
+
+.qn-badge .wp-block-post-title {
+	font-weight: 600;
+	line-height: 1.25;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	max-width: 100%;
+}
+
+.qn-badge .wp-block-post-date {
+	font-size: 0.75rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.qn-badge {
+		transition: transform 0.2s ease, box-shadow 0.2s ease;
+	}
+
+	.qn-badge:hover {
+		transform: translate(-2px, -2px);
+		box-shadow: 5px 5px 0 var(--wp--preset--color--primary);
+	}
+}
+
+/* Stamped list: round images ringed like a stamp */
+.qn-standout-stamped .wp-block-post-template {
+	gap: 0 var(--wp--preset--spacing--50);
+}
+
+.qn-standout-stamped .wp-block-post {
+	padding-block: 0.85rem;
+	border-bottom: 1px dashed var(--wp--preset--color--rule);
+}
+
+.qn-stamp-row {
+	gap: 1rem;
+}
+
+.qn-stamp-row .wp-block-post-featured-image {
+	padding: 3px;
+	border: 2px dashed var(--wp--preset--color--primary);
+	border-radius: 50%;
+}
+
+.qn-stamp-row .wp-block-post-featured-image img {
+	border-radius: 50%;
+}
+
+.qn-stamp-text {
+	flex: 1 1 auto;
+	min-width: 0;
+	gap: 0.1rem;
+}
+
+.qn-stamp-text .wp-block-post-terms {
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--wp--preset--color--muted);
+}
+
+.qn-stamp-row > .wp-block-post-date {
+	flex: none;
+}
+
+/* Sticker row: small tilted snapshots */
+.qn-standout-stickers .wp-block-post-template {
+	gap: 1.5rem 1.25rem;
+	padding: 0.75rem 0.25rem;
+}
+
+@media (min-width: 56em) {
+	.qn-standout-stickers .wp-block-post-template.is-layout-grid {
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+}
+
+.qn-standout-stickers .wp-block-post {
+	position: relative;
+	transform: rotate(-3deg);
+}
+
+.qn-standout-stickers .wp-block-post:nth-child(even) {
+	transform: rotate(2.5deg) translateY(0.4rem);
+}
+
+.qn-standout-stickers .wp-block-post:nth-child(3n) {
+	transform: rotate(-1deg);
+}
+
+.qn-standout-stickers .wp-block-post-featured-image {
+	margin: 0;
+	padding: 0.4rem 0.4rem 1.7rem;
+}
+
+.qn-standout-stickers .qn-pin-title {
+	position: absolute;
+	left: 0.5rem;
+	right: 0.5rem;
+	bottom: 0.3rem;
+	margin: 0;
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: 0.72rem;
+	font-weight: 500;
+	letter-spacing: 0;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.qn-standout-stickers .qn-pin-title a {
+	color: #2a241d;
+	text-decoration: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.qn-standout-stickers .wp-block-post {
+		transition: transform 0.2s ease;
+	}
+
+	.qn-standout-stickers .wp-block-post:hover {
+		transform: rotate(0deg) scale(1.06);
+		z-index: 2;
+	}
+}
+
+/* Tickets: perforated edge and a number */
+.qn-standout-tickets .wp-block-post-template {
+	counter-reset: qn-ticket;
+	gap: 1rem;
+}
+
+.qn-standout-tickets .wp-block-post {
+	counter-increment: qn-ticket;
+}
+
+.qn-ticket {
+	position: relative;
+	gap: 0;
+	height: 100%;
+	border: 1.5px solid var(--wp--preset--color--rule);
+	border-radius: 14px;
+	background: var(--wp--preset--color--surface);
+	overflow: hidden;
+}
+
+.qn-ticket .wp-block-post-featured-image img {
+	height: 100% !important;
+}
+
+.qn-ticket-text {
+	flex: 1 1 auto;
+	min-width: 0;
+	gap: 0.3rem;
+	padding: 0.8rem 1rem 0.8rem 1.25rem;
+	border-left: 2px dashed var(--wp--preset--color--rule);
+	-webkit-mask: radial-gradient(circle at 0 0, transparent 0.55rem, #000 0.6rem) top left / 100% 51% no-repeat, radial-gradient(circle at 0 100%, transparent 0.55rem, #000 0.6rem) bottom left / 100% 51% no-repeat;
+	mask: radial-gradient(circle at 0 0, transparent 0.55rem, #000 0.6rem) top left / 100% 51% no-repeat, radial-gradient(circle at 0 100%, transparent 0.55rem, #000 0.6rem) bottom left / 100% 51% no-repeat;
+}
+
+.qn-ticket-text::before {
+	content: "No. " counter(qn-ticket, decimal-leading-zero);
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: 0.75rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	color: var(--wp--preset--color--primary);
+}
+
+.qn-ticket .wp-block-post-title {
+	line-height: 1.25;
+}
+
+.qn-ticket .wp-block-post-date {
+	margin-top: auto;
+}
+
+@media (min-width: 56em) {
+	.qn-standout-stamped .wp-block-post-template.is-layout-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 40em) {
+	.qn-standout-stickers .wp-block-post-template.is-layout-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1rem 0.75rem;
+	}
+
+	.qn-standout-stickers .wp-block-post-featured-image {
+		padding: 0.3rem 0.3rem 1.4rem;
+	}
+
+	.qn-standout-stickers .qn-pin-title {
+		font-size: 0.62rem;
+	}
+}
+
+/* ---------- Full-page patterns ---------- */
+
+.qn-page-intro {
+	margin-bottom: var(--wp--preset--spacing--50);
+}
+
+.qn-page-intro h1 {
+	margin-top: 1rem;
+}
+
+.qn-section-label {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	margin-top: var(--wp--preset--spacing--50);
+	margin-bottom: var(--wp--preset--spacing--30);
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 500;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--wp--preset--color--muted);
+}
+
+h2.qn-section-label::after {
+	content: "";
+	flex: 1;
+	height: 1px;
+	background: var(--wp--preset--color--rule);
+}
+
+.qn-now-card .qn-section-label {
+	margin: 0;
+	color: var(--wp--preset--color--primary);
+}
+
+.qn-now-grid {
+	gap: 1rem;
+	margin-top: var(--wp--preset--spacing--40);
+}
+
+.qn-now-card {
+	gap: 0.6rem;
+	padding: var(--wp--preset--spacing--40);
+	border-radius: 18px;
+}
+
+.qn-now-card p {
+	margin: 0;
+}
+
+/* Rows joined by a dotted line, as in a book's contents (about, uses). */
+.qn-link-list {
+	gap: 0;
+	align-items: stretch !important;
+}
+
+.qn-leader-row {
+	width: 100%;
+	gap: 0;
+	align-items: baseline;
+	padding-block: 0.45rem;
+}
+
+.qn-leader-row > p {
+	margin: 0;
+	flex: none;
+}
+
+.qn-leader-row::after {
+	content: "";
+	order: 1;
+	flex: 1 1 2rem;
+	min-width: 2rem;
+	height: 0.3em;
+	margin: 0 0.6rem;
+	background: radial-gradient(circle, var(--wp--preset--color--muted) 0.9px, transparent 1.3px) left bottom / 7px 4px repeat-x;
+}
+
+.qn-leader-row > .qn-leader-note {
+	order: 2;
+	font-size: var(--wp--preset--font-size--small);
+	color: var(--wp--preset--color--muted);
+	text-align: right;
+}
+
+.wp-block-button.is-style-outline > .wp-block-button__link {
+	border: 1.5px solid currentColor;
+	background: transparent;
+	color: var(--wp--preset--color--contrast);
+}
+
+.wp-block-button.is-style-outline > .wp-block-button__link:hover {
+	background: var(--wp--preset--color--contrast);
+	color: var(--wp--preset--color--base);
+}
+
+/* Line the label chip up with the text column instead of centring it. */
+.is-layout-constrained:not(.is-content-justification-left):not(.is-content-justification-right) > .qn-kicker {
+	margin-left: max(0px, calc((100% - var(--wp--style--global--content-size)) / 2)) !important;
+	margin-right: auto !important;
+}
+
+.qn-now-card h2.qn-section-label::after {
+	display: none;
+}
+
+/* ---------- Block style: Sticky note (group, paragraph) ---------- */
+
+.is-style-qn-sticky {
+	--qn-note: color-mix(in srgb, #f2d46b 42%, var(--wp--preset--color--base));
+	position: relative;
+	box-sizing: border-box;
+	max-width: 20rem;
+	padding: 1.4rem 1.25rem 1.25rem !important;
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.5;
+	color: var(--wp--preset--color--contrast);
+	background: var(--qn-note);
+	border-radius: 2px 2px 14px 2px / 2px 2px 6px 2px;
+	box-shadow: 0 1px 1px rgb(0 0 0 / 0.08), 0 8px 18px -10px rgb(0 0 0 / 0.35);
+	transform: rotate(-1.6deg);
+}
+
+/* A strip of tape across the top. */
+.is-style-qn-sticky::before {
+	content: "";
+	position: absolute;
+	top: -0.6rem;
+	left: 50%;
+	width: 4.5rem;
+	height: 1.2rem;
+	background: color-mix(in srgb, var(--wp--preset--color--surface) 70%, transparent);
+	box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+	transform: translateX(-50%) rotate(2deg);
+}
+
+.is-style-qn-sticky:nth-child(even) {
+	--qn-note: color-mix(in srgb, #b9d39a 42%, var(--wp--preset--color--base));
+	transform: rotate(1.3deg);
+}
+
+.is-style-qn-sticky:nth-child(3n) {
+	--qn-note: color-mix(in srgb, #f0b59a 40%, var(--wp--preset--color--base));
+	transform: rotate(-0.6deg);
+}
+
+.is-style-qn-sticky.has-background {
+	--qn-note: initial;
+}
+
+.is-style-qn-sticky > :first-child {
+	margin-top: 0;
+}
+
+.is-style-qn-sticky > :last-child {
+	margin-bottom: 0;
+}
+
+.is-style-qn-sticky a {
+	color: inherit;
+}
+
+/* Centered sticky notes in a text column. */
+.is-layout-constrained > .is-style-qn-sticky:not(.alignleft):not(.alignright) {
+	margin-left: auto !important;
+	margin-right: auto !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.is-style-qn-sticky {
+		transition: transform 0.25s ease;
+	}
+
+	.wp-block-post:hover > .is-style-qn-sticky,
+	a.is-style-qn-sticky:hover {
+		transform: rotate(0deg);
+	}
+}
+
+/* ---------- Block style: Timeline (list) ---------- */
+
+.wp-block-list.is-style-qn-timeline {
+	list-style: none;
+	padding-left: 1.75rem;
+	margin-left: 0.4rem;
+	border-left: 2px solid var(--wp--preset--color--rule);
+}
+
+.is-style-qn-timeline > li {
+	position: relative;
+	margin-bottom: 1.4rem;
+}
+
+.is-style-qn-timeline > li::before {
+	content: "";
+	position: absolute;
+	top: 0.45em;
+	left: calc(-1.75rem - 6px);
+	width: 10px;
+	height: 10px;
+	border-radius: 50%;
+	background: var(--wp--preset--color--base);
+	border: 2px solid var(--wp--preset--color--primary);
+}
+
+.is-style-qn-timeline > li:last-child {
+	margin-bottom: 0;
+}
+
+.is-style-qn-timeline > li:last-child::before {
+	background: var(--wp--preset--color--primary);
+}
+
+/* The first bold or code text of an item is its date. */
+.is-style-qn-timeline > li > :is(strong, code):first-child {
+	display: block;
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--small);
+	font-weight: 500;
+	color: var(--wp--preset--color--muted);
+	background: none;
+	padding: 0;
+}
+
+/* ---------- Field notes (Aside and Status posts) ---------- */
+
+.qn-field-notes .wp-block-post {
+	padding-block: 1.1rem;
+	border-bottom: 1px dashed var(--wp--preset--color--rule);
+}
+
+.qn-field-notes .wp-block-post:last-child {
+	border-bottom: 0;
+}
+
+.qn-field-notes .wp-block-post-content > :first-child {
+	margin-top: 0;
+}
+
+.qn-field-notes .wp-block-post-content > :last-child {
+	margin-bottom: 0;
+}
+
+.qn-field-notes .wp-block-post-date a {
+	color: var(--wp--preset--color--muted);
+	text-decoration: none;
+}
+
+.qn-field-notes .wp-block-post-date a:hover {
+	color: var(--wp--preset--color--primary);
+	text-decoration: underline;
+}
+
+.qn-field-notes-board .wp-block-post-template {
+	gap: 2.5rem 2rem;
+	padding-top: 0.75rem;
+}
+
+@media (min-width: 50em) {
+	.qn-field-notes-board .wp-block-post-template.is-layout-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (min-width: 64em) {
+	.qn-field-notes-board .wp-block-post-template.is-layout-grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+.qn-field-notes-board .wp-block-post > .is-style-qn-sticky {
+	max-width: none;
+	height: 100%;
+}
+
+.qn-field-notes-board .wp-block-post:nth-child(even) > .is-style-qn-sticky {
+	--qn-note: color-mix(in srgb, #b9d39a 42%, var(--wp--preset--color--base));
+	transform: rotate(1.3deg);
+}
+
+.qn-field-notes-board .wp-block-post:nth-child(3n) > .is-style-qn-sticky {
+	--qn-note: color-mix(in srgb, #f0b59a 40%, var(--wp--preset--color--base));
+	transform: rotate(-0.6deg);
+}
+
+/* Field notes inside regular post lists: no picture, no big title, a dashed rule. */
+.wp-block-post-template > :is(.format-aside, .format-status):not(:is(.qn-field-notes, .qn-field-notes-board) *) {
+	border-left: 2px dashed var(--wp--preset--color--secondary);
+	padding-left: 1rem;
+}
+
+.wp-block-post-template > :is(.format-aside, .format-status) .wp-block-post-featured-image {
+	display: none;
+}
+
+.wp-block-post-template > :is(.format-aside, .format-status) .wp-block-post-title {
+	font-size: var(--wp--preset--font-size--medium);
+}
+
+/* ---------- Before / after ---------- */
+
+.qn-before-after .wp-block-column {
+	position: relative;
+}
+
+.qn-before-after .wp-block-image {
+	margin: 0;
+}
+
+.qn-before-after .wp-block-image img {
+	width: 100%;
+	border-radius: 6px;
+	box-shadow: 0 0 0 1px var(--wp--preset--color--rule);
+}
+
+.qn-before-after .qn-ba-label {
+	position: absolute;
+	top: 0.75rem;
+	left: 0.75rem;
+	z-index: 1;
+	margin: 0;
+	padding: 0.15rem 0.6rem;
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.5;
+	color: var(--wp--preset--color--contrast);
+	background: var(--wp--preset--color--base);
+	border-radius: 999px;
+	box-shadow: 0 0 0 1px var(--wp--preset--color--rule);
+}
+
+.qn-before-after .wp-block-column:last-child .qn-ba-label {
+	color: var(--wp--preset--color--base);
+	background: var(--wp--preset--color--primary);
+	box-shadow: none;
+}
+
+/* ---------- Highlights from Inkaside ---------- */
+
+mark.marginalia-highlight[data-color="accent"] {
+	--marginalia-marker: var(--wp--preset--color--secondary);
+	--marginalia-ink: 60%;
+}
+
+/* ---------- Benchnote projects ---------- */
+
+:is(.qn-work-meta, .benchnote-related__item) .wp-block-benchnote-period,
+.benchnote-related__period,
+.benchnote-log__date,
+.benchnote-facts__item dt {
+	opacity: 1;
+	font-family: var(--wp--preset--font-family--mono);
+	font-size: var(--wp--preset--font-size--small);
+	letter-spacing: 0;
+	text-transform: none;
+	color: var(--wp--preset--color--muted);
+}
+
+.qn-project-details {
+	margin-top: var(--wp--preset--spacing--50);
+}
+
+.qn-project-details .benchnote-log__title {
+	font-weight: 600;
+}
+
+.wp-block-benchnote-related {
+	margin-top: var(--wp--preset--spacing--60);
+}
+
+.benchnote-related__image img {
+	border-radius: 6px;
+}
+
+/* ---------- Appearance toggle (built-in dark mode) ---------- */
+
+.qn-header-tools {
+	gap: 0.75rem;
+}
+
+.qn-appearance-toggle {
+	display: inline-flex;
+	flex-wrap: nowrap;
+	gap: 0.15rem !important;
+	padding: 0.3rem;
+	border: 1px solid var(--wp--preset--color--rule);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--wp--preset--color--surface) 55%, var(--wp--preset--color--base));
+}
+
+/* The buttons only work with JavaScript, so without it the toggle stays hidden. */
+html:not(.qn-js) .qn-appearance-toggle:has(.qn-appearance-toggle__button) {
+	display: none;
+}
+
+.qn-appearance-toggle__button {
+	display: inline-grid;
+	place-items: center;
+	min-width: 2.15rem;
+	min-height: 2.15rem;
+	padding: 0;
+	border: 0;
+	border-radius: 999px;
+	color: var(--wp--preset--color--muted);
+	background: transparent;
+	cursor: pointer;
+}
+
+.qn-appearance-toggle__button:hover {
+	color: var(--wp--preset--color--contrast);
+	background: var(--wp--preset--color--surface);
+}
+
+.qn-appearance-toggle__button[aria-pressed="true"] {
+	color: var(--wp--preset--color--base);
+	background: var(--wp--preset--color--contrast);
+}
+
+.qn-appearance-toggle__button:focus-visible {
+	outline: 2px solid var(--wp--preset--color--primary);
+	outline-offset: 2px;
+}
+
+@media (max-width: 599px) {
+	.qn-appearance-toggle {
+		padding: 0.2rem;
+	}
+
+	.qn-appearance-toggle__button {
+		min-width: 1.9rem;
+		min-height: 1.9rem;
+	}
+}
+
+/* Buttons with text (Show: Text, or Icons and text). */
+.qn-appearance-toggle__button:has(.qn-appearance-toggle__label) {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	padding: 0 0.85rem;
+	font: inherit;
+	font-size: var(--wp--preset--font-size--small);
+}
+
+/* In the editor, the three paragraphs are the labels: they can be renamed there, and
+   they show what the buttons will look like on the site. */
+.editor-styles-wrapper .qn-appearance-toggle > p {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.4rem;
+	margin: 0;
+	padding: 0.3rem 0.75rem;
+	border-radius: 999px;
+	font-size: 0.8rem;
+	line-height: 1.6;
+	color: var(--wp--preset--color--muted);
+}
+
+.editor-styles-wrapper .qn-appearance-toggle > p:last-child {
+	color: var(--wp--preset--color--base);
+	background: var(--wp--preset--color--contrast);
+}
+
+.editor-styles-wrapper .qn-appearance-toggle:not(.qn-toggle--text) > p::before {
+	content: "";
+	flex: none;
+	width: 1.05rem;
+	height: 1.05rem;
+	background: currentColor;
+	-webkit-mask: var(--qn-toggle-icon) center / contain no-repeat;
+	mask: var(--qn-toggle-icon) center / contain no-repeat;
+}
+
+.editor-styles-wrapper .qn-appearance-toggle > p:nth-child(1) {
+	--qn-toggle-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%224%22/%3E%3Cpath%20d%3D%22M12%202.5v2M12%2019.5v2M2.5%2012h2M19.5%2012h2M5.3%205.3l1.4%201.4M17.3%2017.3l1.4%201.4M5.3%2018.7l1.4-1.4M17.3%206.7l1.4-1.4%22/%3E%3C/svg%3E");
+}
+
+.editor-styles-wrapper .qn-appearance-toggle > p:nth-child(2) {
+	--qn-toggle-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%3E%3Cpath%20d%3D%22M19.5%2014.5A8%208%200%200%201%209.5%204.5a8%208%200%201%200%2010%2010z%22/%3E%3C/svg%3E");
+}
+
+.editor-styles-wrapper .qn-appearance-toggle > p:nth-child(3) {
+	--qn-toggle-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22black%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%3E%3Crect%20x%3D%223%22%20y%3D%224.5%22%20width%3D%2218%22%20height%3D%2212%22%20rx%3D%222%22/%3E%3Cpath%20d%3D%22M8.5%2020h7M12%2016.5V20%22/%3E%3C/svg%3E");
+}
+
+.editor-styles-wrapper .qn-appearance-toggle {
+	width: fit-content;
+}
+
+/* Icons only: the labels stay small, for screen readers and for renaming. */
+.editor-styles-wrapper .qn-appearance-toggle:not(.qn-toggle--text):not(.qn-toggle--both) > p {
+	font-size: 0.65rem;
+	opacity: 0.85;
+}
+
+.screen-reader-text {
+	position: absolute !important;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* ---------- Header variants ---------- */
+
+.qn-header-centered .wp-block-site-title {
+	margin-bottom: 0.25rem;
+}
+
+.qn-header-centered .is-layout-flex.is-vertical {
+	align-items: center;
+	gap: 0.9rem;
+}
+
+.qn-header-minimal {
+	padding-top: 1rem !important;
+	padding-bottom: 1rem !important;
+}
+
+.qn-header-minimal .wp-block-site-title a::before {
+	display: none;
+}
+
+/* ---------- Mobile menu template part ---------- */
+
+.qn-mobile-menu {
+	position: relative;
+	box-sizing: border-box;
+	isolation: isolate;
+}
+
+/* The topographic lines, drawn in the text color so they suit any background color.
+   Hidden when the group gets its own background image. */
+.qn-mobile-menu:not([style*="background-image"])::before {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: -1;
+	background: currentColor;
+	opacity: 0.09;
+	-webkit-mask: url(assets/patterns/topography.svg) center / cover no-repeat;
+	mask: url(assets/patterns/topography.svg) center / cover no-repeat;
+	pointer-events: none;
+}
+
+.qn-mobile-menu .wp-block-site-title a::before {
+	display: none;
+}
+
+.qn-mobile-menu__nav .wp-block-navigation-item__content {
+	text-decoration: none;
+}
+
+.qn-mobile-menu__nav .wp-block-navigation-item__content:hover {
+	color: var(--wp--preset--color--primary);
+}
+
+.qn-mobile-menu__extras {
+	margin-top: auto !important;
+}
+
+/* ---------- Block style: Filter pills (Terms List) ---------- */
+
+.wp-block-categories.is-style-qn-filter {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+	margin-top: var(--wp--preset--spacing--30);
+	margin-bottom: var(--wp--preset--spacing--40);
+	padding: 0;
+	list-style: none;
+}
+
+.is-style-qn-filter .cat-item {
+	margin: 0;
+}
+
+.is-style-qn-filter .cat-item a {
+	display: inline-block;
+	padding: 0.35rem 0.95rem;
+	border: 1px solid var(--wp--preset--color--rule);
+	border-radius: 999px;
+	font-size: var(--wp--preset--font-size--small);
+	line-height: 1.4;
+	color: var(--wp--preset--color--contrast);
+	text-decoration: none;
+	background: var(--wp--preset--color--base);
+}
+
+.is-style-qn-filter .cat-item a:hover {
+	border-color: var(--wp--preset--color--contrast);
+	color: var(--wp--preset--color--contrast);
+}
+
+.is-style-qn-filter .current-cat > a {
+	color: var(--wp--preset--color--base);
+	background: var(--wp--preset--color--contrast);
+	border-color: var(--wp--preset--color--contrast);
+}
+
+.is-style-qn-filter .children {
+	display: contents;
+}
