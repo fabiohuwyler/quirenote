@@ -84,6 +84,50 @@
 		);
 	}
 
+
+	/** Choose, replace or remove an image from the Media Library. */
+	function LogoPicker( props ) {
+		var media = data.useSelect( function ( select ) {
+			return props.value ? select( 'core' ).getMedia( props.value, { context: 'view' } ) : null;
+		}, [ props.value ] );
+		var MediaUpload = wp.blockEditor && wp.blockEditor.MediaUpload;
+		var MediaUploadCheck = ( wp.blockEditor && wp.blockEditor.MediaUploadCheck ) || Fragment;
+		if ( ! MediaUpload ) {
+			return null;
+		}
+		var thumb = media && ( ( media.media_details && media.media_details.sizes && media.media_details.sizes.medium && media.media_details.sizes.medium.source_url ) || media.source_url );
+		return el(
+			'div',
+			{ className: 'quirenote-look__logo' },
+			el( 'p', { className: 'quirenote-look__label' }, props.label ),
+			thumb ? el( 'img', { src: thumb, alt: '', className: 'quirenote-look__logo-preview' + ( props.dark ? ' is-dark' : '' ) } ) : null,
+			el(
+				MediaUploadCheck,
+				null,
+				el( MediaUpload, {
+					allowedTypes: [ 'image' ],
+					value: props.value || undefined,
+					onSelect: function ( item ) {
+						props.onChange( item && item.id ? item.id : 0 );
+					},
+					render: function ( upload ) {
+						return el(
+							'div',
+							{ className: 'quirenote-look__logo-buttons' },
+							el( c.Button, { variant: 'secondary', size: 'compact', onClick: upload.open }, props.value ? __( 'Replace', 'quirenote' ) : __( 'Choose image', 'quirenote' ) ),
+							props.value
+								? el( c.Button, { variant: 'tertiary', size: 'compact', isDestructive: true, onClick: function () {
+										props.onChange( 0 );
+								  } }, __( 'Remove', 'quirenote' ) )
+								: null
+						);
+					},
+				} )
+			),
+			props.help ? el( 'p', { className: 'components-base-control__help' }, props.help ) : null
+		);
+	}
+
 	function LookPanel() {
 		var postType = data.useSelect( function ( select ) {
 			return select( 'core/editor' ).getCurrentPostType();
@@ -181,10 +225,57 @@
 						__nextHasNoMarginBottom: true,
 				  } )
 				: null,
+			el( 'hr' ),
+			el( LogoPicker, {
+				label: __( 'Logo in the header', 'quirenote' ),
+				value: meta.quirenote_logo,
+				help: __( 'Shown instead of the site logo, or in front of the name. The alt text comes from the Media Library.', 'quirenote' ),
+				onChange: function ( id ) {
+					set( 'quirenote_logo', id );
+				},
+			} ),
+			meta.quirenote_logo
+				? el(
+						Fragment,
+						null,
+						el( LogoPicker, {
+							label: __( 'Logo for dark mode', 'quirenote' ),
+							value: meta.quirenote_logo_dark,
+							dark: true,
+							help: __( 'Optional. Used when the site is dark, for example a light version of your logo.', 'quirenote' ),
+							onChange: function ( id ) {
+								set( 'quirenote_logo_dark', id );
+							},
+						} ),
+						el( c.RadioControl, {
+							label: __( 'Show', 'quirenote' ),
+							selected: meta.quirenote_logo_mode === 'logo' ? 'logo' : '',
+							options: [
+								{ label: __( 'Logo and name', 'quirenote' ), value: '' },
+								{ label: __( 'Logo only', 'quirenote' ), value: 'logo' },
+							],
+							onChange: function ( value ) {
+								set( 'quirenote_logo_mode', value );
+							},
+						} ),
+						el( c.RangeControl, {
+							label: __( 'Logo width (pixels)', 'quirenote' ),
+							help: __( 'Leave at 0 for the theme’s size.', 'quirenote' ),
+							value: meta.quirenote_logo_width || 0,
+							min: 0,
+							max: 400,
+							step: 4,
+							onChange: function ( value ) {
+								set( 'quirenote_logo_width', value || 0 );
+							},
+							__nextHasNoMarginBottom: true,
+						} )
+				  )
+				: null,
 			config.hierarchical
 				? el( c.ToggleControl, {
 						label: __( 'Use for child pages too', 'quirenote' ),
-						help: __( 'Pages below this one get the same colors and header name, unless they have their own.', 'quirenote' ),
+						help: __( 'Pages below this one get the same colors, header name and logo, unless they have their own.', 'quirenote' ),
 						checked: !! meta.quirenote_header_inherit,
 						onChange: function ( value ) {
 							set( 'quirenote_header_inherit', value );

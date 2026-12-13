@@ -6,14 +6,14 @@ A calm, earth-toned WordPress block theme for people who tinker, write and want 
 
 Posts leave room in the margin for asides, and your work gets its own layouts: project grids, standout patterns and pages that are ready to fill in. Quirenote is built the WordPress way, with `theme.json`, core blocks, section styles and patterns, so you can change everything in the Site Editor.
 
-**Version** 1.2.0 · **Requires** WordPress 6.6+, PHP 7.4+ · **Tested up to** WordPress 7.1 · **License** GPLv2 or later
+**Version** 1.3.0 · **Requires** WordPress 6.6+, PHP 7.4+ · **Tested up to** WordPress 7.1 · **License** GPLv2 or later
 
 ## Features
 
 - **Asides in the margin.** Give any paragraph or group the *Aside* style. On wide screens it sits in the margin next to the paragraph before it. On smaller screens it stays in the text as an indented note. No plugin needed.
 - **Five color styles.** Sand (default), Clay, Sage, Moss and Basalt.
 - **Built-in dark mode.** Every color style has matching dark colors. Visitors can switch between light, dark and automatic, and site owners can choose to always stay light or always stay dark.
-- **Page look.** Give a post or page its own color scheme, accent color and header name, and optionally pass them on to child pages.
+- **Page look.** Give a post or page its own color scheme, accent color, header name and logo (with an optional dark mode logo), and optionally pass them on to child pages.
 - **Work layouts.** Work grid, showcase, index, pinboard and featured project, plus *Standout* patterns for the projects you're proudest of, a *Project* template and a grid archive for portfolio post types.
 - **Post lists.** A featured post with a list, posts with margin notes, a table of contents, cards on soft backgrounds, numbered essays and field notes.
 - **Full-page patterns.** Home (work first), Work, About, Now and Uses.

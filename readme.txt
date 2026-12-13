@@ -3,7 +3,7 @@ Contributors: fabiohuwyler
 Requires at least: 6.6
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -28,7 +28,7 @@ Posts and pages leave room on the right. Give any paragraph or group the "Aside"
 * Full-page patterns to start a new page from: Home page (work first), Work, About, Now and Uses
 * Patterns: intro, newsletter call to action, essay with asides
 * Built-in dark mode with matching dark colors for every style, an Appearance toggle for visitors, and a setting to stay light or dark
-* "Page look" per post or page: its own color scheme, accent color and name in the header, shared with child pages if you like
+* "Page look" per post or page: its own color scheme, accent color, name and logo in the header (with a dark mode logo), shared with child pages if you like
 * Header variants (default, centered, minimal) and an editable mobile menu (WordPress 7.0 and later)
 * Small extras: sticky notes, field notes for short posts, a timeline list style, before and after, filter pills for categories
 * Typography presets: Serif, Serif headings and Mono headings
@@ -42,9 +42,9 @@ Quirenote pairs well with two plugins by the same author, and works fully withou
 
 Every color style has matching dark colors. By default the site follows the visitor's device, and the Appearance toggle in the header lets visitors choose light, dark or automatic. Under Appearance > Dark mode you can make the site always light or always dark instead; the toggle is then hidden. If the Dark Palette plugin is active, the theme leaves dark mode to the plugin.
 
-= Can a page have its own colors or its own name in the header? =
+= Can a page have its own colors, name or logo in the header? =
 
-Yes. In the editor, open the "Page look" panel in the page settings. Choose a color scheme, an accent color (one of the theme colors or any color), and a name for the header, for example the name of a newsletter. Turn on "Use for child pages too" to share these with all pages below.
+Yes. In the editor, open the "Page look" panel in the page settings. Choose a color scheme, an accent color (one of the theme colors or any color), a name for the header, for example the name of a newsletter, and a logo from the Media Library, with an optional second logo for dark mode. Turn on "Use for child pages too" to share these with all pages below.
 
 = How do I change the mobile menu? =
 
@@ -85,6 +85,11 @@ In the block inserter under Patterns > "Quirenote: Posts". Each one is a Query L
 Open Appearance > Editor > Styles and pick one of the color styles, or change any single color there.
 
 == Changelog ==
+
+= 1.3.0 =
+* New in Page look: a logo for the header per post or page, chosen from the Media Library. It replaces the site logo, or sits in front of the name. Show the logo and name or the logo only, and set its width.
+* An optional second logo for dark mode, for example a light version of the same graphic.
+* "Use for child pages too" now passes the logo on as well.
 
 = 1.2.0 =
 * New typography presets in Styles > Typography: Serif, Serif headings and Mono headings. Serif uses the bundled Newsreader font.

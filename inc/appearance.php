@@ -188,13 +188,16 @@ function quirenote_appearance_css( $light, $dark ) {
 	}
 	// Highlights from the Inkaside plugin get a fainter marker on dark pages.
 	$extra = '--marginalia-ink:42%;';
+	// A page's own dark mode logo replaces its light one.
+	$logo = '{s} .qn-page-logo.has-dark-logo .qn-page-logo__light{display:none}{s} .qn-page-logo.has-dark-logo .qn-page-logo__dark{display:inline-block}';
 	if ( 'dark' === $mode ) {
 		$css .= 'html:root:root{color-scheme:dark;' . quirenote_palette_vars( $dark ) . '}';
 		$css .= 'html:root:root mark.marginalia-highlight{' . $extra . '}';
+		$css .= str_replace( '{s}', 'html:root:root', $logo );
 	} elseif ( 'auto' === $mode ) {
 		$vars = quirenote_palette_vars( $dark );
-		$css .= '@media (prefers-color-scheme:dark){html:root:not([data-qn-appearance="light"]){color-scheme:dark;' . $vars . '}html:root:not([data-qn-appearance="light"]) mark.marginalia-highlight{' . $extra . '}}';
-		$css .= 'html:root[data-qn-appearance="dark"]{color-scheme:dark;' . $vars . '}html:root[data-qn-appearance="dark"] mark.marginalia-highlight{' . $extra . '}';
+		$css .= '@media (prefers-color-scheme:dark){html:root:not([data-qn-appearance="light"]){color-scheme:dark;' . $vars . '}html:root:not([data-qn-appearance="light"]) mark.marginalia-highlight{' . $extra . '}' . str_replace( '{s}', 'html:root:not([data-qn-appearance="light"])', $logo ) . '}';
+		$css .= 'html:root[data-qn-appearance="dark"]{color-scheme:dark;' . $vars . '}html:root[data-qn-appearance="dark"] mark.marginalia-highlight{' . $extra . '}' . str_replace( '{s}', 'html:root[data-qn-appearance="dark"]', $logo );
 	}
 	return $css;
 }
